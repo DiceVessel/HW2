@@ -1,5 +1,7 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,9 +81,44 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        
+        String[] temp_arr = new String[MAX_VOCABULARY_SIZE];
+        int arrIndex = 0;
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] splittedLine = line.trim().split("\\s+");
+            for (String origWord: splittedLine) {
+                String normalizedWord = normalizeWord(origWord);
+                if (normalizedWord == null) {continue;}
+                else if (!FindInArr(temp_arr, normalizedWord, arrIndex)) {
+                    temp_arr[arrIndex] = normalizedWord;
+                    arrIndex++;
+                    if (arrIndex == MAX_VOCABULARY_SIZE) {break;}
+                }
+            }
+            if (arrIndex == MAX_VOCABULARY_SIZE) {break;}
+        }
+        reader.close();
+
+        String[] finalArr = new String[arrIndex];
+        for (int i = 0; i<arrIndex;i++) {
+            finalArr[i] = temp_arr[i];
+        }
+        
+        
+        return finalArr;
+
+
     }
+
+    public Boolean FindInArr(String[] arr, String key, int lim) {
+        for (int i =0; i<lim;i++) {
+            if (arr[i].equals(key)) {return true;}
+        }
+        return false;
+    }
+
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
