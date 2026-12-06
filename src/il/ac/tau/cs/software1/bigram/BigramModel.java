@@ -112,6 +112,7 @@ public class BigramModel {
 
     }
 
+    //help func:
     public Boolean FindInArr(String[] arr, String key, int lim) {
         for (int i =0; i<lim;i++) {
             if (arr[i].equals(key)) {return true;}
@@ -125,8 +126,33 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        int[][] bigramArr = new int[vocabulary.length][vocabulary.length];
+
+        for (int i=0;i<vocabulary.length;i++) {for (int j=0;j<vocabulary.length;j++) {bigramArr[i][j]=0;}}
+
+
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] splittedLine = line.trim().split("\\s+");
+            
+            for (int i =0;i<splittedLine.length-1;i++) {
+                String currentWord = normalizeWord(splittedLine[i]);
+                String nextWord = normalizeWord(splittedLine[i+1]);
+                if (currentWord == null || nextWord == null) {continue;}
+                int i_index = findIndex(vocabulary,currentWord);
+                int j_index = findIndex(vocabulary,nextWord);
+                if (i_index == ELEMENT_NOT_FOUND || j_index == ELEMENT_NOT_FOUND) {continue;}
+                bigramArr[i_index][j_index]++;
+            }
+        }
+        reader.close();
+
+
+
+        return bigramArr;
+
+
     }
 
     /*
