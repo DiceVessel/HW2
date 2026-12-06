@@ -189,7 +189,39 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        int wordsCount = 0;
+        BufferedReader readerVocab = new BufferedReader(new FileReader(fileName+VOC_FILE_SUFFIX));
+        String line;
+        while ((line = readerVocab.readLine()) != null) {
+            wordsCount++;
+        }
+        readerVocab.close();
+        wordsCount--;
+        
+        
+        int[][] newBigramArr = new int[wordsCount][wordsCount];
+        for (int i = 0;i<wordsCount;i++) {for (int j = 0; j<wordsCount; j++) {newBigramArr[i][j] = 0;}}
+
+        String[] newVocabArr = new String[wordsCount];
+
+        readerVocab = new BufferedReader(new FileReader(fileName+VOC_FILE_SUFFIX));
+        readerVocab.readLine(); 
+        while ((line = readerVocab.readLine()) != null) {
+            int comma = line.indexOf(',');
+            int vocIndex = Integer.parseInt(line.substring(0, comma));
+            newVocabArr[vocIndex] = line.substring(comma + 1);
+        }
+        readerVocab.close();
+
+        BufferedReader readerBigramArr = new BufferedReader(new FileReader(fileName+COUNTS_FILE_SUFFIX));
+        while ((line = readerBigramArr.readLine()) != null) {
+            String[] splittedLine = line.trim().split("[,:]");
+            newBigramArr[Integer.parseInt(splittedLine[0])][Integer.parseInt(splittedLine[1])] = Integer.parseInt(splittedLine[2]);
+        }
+        readerBigramArr.close();
+
+        this.mBigramCounts = newBigramArr;
+        this.mVocabulary = newVocabArr;
     }
 
     /*
